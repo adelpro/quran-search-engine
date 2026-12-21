@@ -16,6 +16,7 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&
 
 const createDiacriticRegex = (token: string) => {
   const normalizedToken = normalizeArabic(token);
+  if (!normalizedToken) return null;
   const escaped = escapeRegExp(normalizedToken);
   const tashkeel = '[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*?';
 
@@ -61,6 +62,7 @@ export const getHighlightRanges = (
 
   for (const token of matchedTokens) {
     const regex = createDiacriticRegex(token);
+    if (!regex) continue;
     let match: RegExpExecArray | null;
 
     while ((match = regex.exec(text)) !== null) {

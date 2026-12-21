@@ -116,4 +116,9 @@ describe('getHighlightRanges', () => {
     const ranges = getHighlightRanges(text, tokens);
     expect(ranges[0].matchType).toBe('fuzzy');
   });
+
+  it('skips tokens that normalize to empty without hanging', () => {
+    const text = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+    expect(getHighlightRanges(text, ['', '   ', '123', 'ً'])).toEqual([]);
+  });
 });
