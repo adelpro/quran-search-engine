@@ -196,7 +196,10 @@ export function search<TVerse extends VerseInput>(
   // 3. Regex query shortcut
   if (options.isRegex) {
     const compiledRegex = validateRegex(query); // throws InvalidRegexError on bad input
-    const filtered = filterVerses(quranData, options.suraId, options.juzId, options.suraName);
+    // Forward the documented name aliases so they scope regex results too.
+    const suraNameFilter =
+      options.suraName ?? options.sura_name_en ?? options.sura_name_romanization;
+    const filtered = filterVerses(quranData, options.suraId, options.juzId, suraNameFilter);
     const regexMatches = performRegexSearch(compiledRegex, filtered);
     const totalResults = regexMatches.length;
     const totalPages = Math.ceil(totalResults / limit);
