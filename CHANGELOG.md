@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Regex queries ignored the sura name aliases**: with `isRegex: true`, `sura_name_en` and
+  `sura_name_romanization` were dropped, so the pattern ran over the whole Quran instead of the
+  requested sura. Both now scope regex results the same way `suraName` does, matching text and
+  range queries.
+
 ## [0.4.0-rc.1] - 2026-11-04
 
 ### Fixed

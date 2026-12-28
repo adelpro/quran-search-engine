@@ -217,6 +217,39 @@ describe('Search Orchestrator (Integration)', () => {
     expect(result.results[0].gid).toBe(2);
   });
 
+  it.each([
+    { suraName: 'The Opening' },
+    { sura_name_en: 'The Opening' },
+    { sura_name_romanization: 'Al-Fatihah' },
+  ])('scopes regex queries by sura name with %o', (nameFilter) => {
+    // A verse from another sura that also matches the pattern, so an ignored filter shows up.
+    const otherSuraVerse: QuranText = {
+      gid: 6222,
+      uthmani: 'قُلۡ هُوَ ٱللَّهُ أَحَدٌ',
+      standard: 'قل هو الله أحد',
+      sura_id: 112,
+      aya_id: 1,
+      aya_id_display: '١',
+      page_id: 604,
+      juz_id: 30,
+      standard_full: 'قُلْ هُوَ اللَّهُ أَحَدٌ',
+      sura_name: 'الإخلاص',
+      sura_name_en: 'Absoluteness',
+      sura_name_romanization: 'Al-Ikhlas',
+    };
+    const quranData = new Map(mockQuranDataMap).set(otherSuraVerse.gid, otherSuraVerse);
+    const context = { quranData, morphologyMap: mockMorphologyMap, wordMap: mockWordMapMap };
+    const options = { lemma: false, root: false, isRegex: true } as const;
+
+    const unscoped = search('الله', context, options);
+    expect(unscoped.results.map((v) => v.gid)).toEqual([1, otherSuraVerse.gid]);
+
+    const scoped = search('الله', context, { ...options, ...nameFilter });
+    expect(scoped.results.map((v) => v.gid)).toEqual([1]);
+    expect(scoped.counts.regex).toBe(1);
+    expect(scoped.pagination.totalResults).toBe(1);
+  });
+
   it('should respect pagination options', () => {
     const limit = 1;
     const result = search(
